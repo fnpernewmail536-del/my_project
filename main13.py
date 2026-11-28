@@ -3190,34 +3190,19 @@ def _parse_published_characters(cat_text, stat_text, pools, current, revision):
 
 
 def _fetch_battlecatsinfo_revision():
-    """GitHub REST APIのIP別レート制限を避け、公開Atom feedから最新commitを取得する。"""
-    try:
-        feed = _game_update_get(
-            "https://github.com/battlecatsinfo/battlecatsinfo.github.io/commits/master.atom"
-        ).decode("utf-8-sig")
-        match = re.search(r"(?:/commit/|Grit::Commit/)([0-9a-f]{40})", feed)
-        if match:
-            return match.group(1), False
-    except Exception as exc:
-        print(f"[GAME UPDATE] commit feed fallback: {type(exc).__name__}")
-    # Atom feedが読めない場合も、公開rawブランチから取得して更新を継続する。
+    """GitHub APIのレート制限を避け、公開rawブランチから直接データを読む。"""
     return "master", True
 
 
 def _fetch_published_characters(current):
     commit_ref, use_branch = _fetch_battlecatsinfo_revision()
-    if not use_branch and commit_ref == current.get("revision"):
-        return current
     base = "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/" + commit_ref + "/data/"
     cats_raw = _game_update_get(base + "cat.tsv")
     stats_raw = _game_update_get(base + "catstat.tsv")
     pools_raw = _game_update_get(base + "pools.json")
-    if use_branch:
-        revision = hashlib.sha1(b"\0".join((cats_raw, stats_raw, pools_raw))).hexdigest()
-        if revision == current.get("revision"):
-            return current
-    else:
-        revision = commit_ref
+    revision = hashlib.sha1(b"\0".join((cats_raw, stats_raw, pools_raw))).hexdigest()
+    if revision == current.get("revision"):
+        return current
     cats = cats_raw.decode("utf-8-sig")
     stats = stats_raw.decode("utf-8-sig")
     pools = json.loads(pools_raw)
@@ -3455,18 +3440,13 @@ def _parse_published_legend_stages(map_tsv, stage_tsv, data_version, current, re
         stages = stages_by_map.get(full_map_id, {})
    def _fetch_published_legend_stages(current):
     commit_ref, use_branch = _fetch_battlecatsinfo_revision()
-    if not use_branch and commit_ref == current.get("revision"):
-        return current
     base = "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/" + commit_ref + "/data/"
     config_raw = _game_update_get(base + "config.json")
     maps_raw = _game_update_get(base + "map.tsv")
     stages_raw = _game_update_get(base + "stage.tsv")
-    if use_branch:
-        revision = hashlib.sha1(b"\0".join((config_raw, maps_raw, stages_raw))).hexdigest()
-        if revision == current.get("revision"):
-            return current
-    else:
-        revision = commit_ref
+    revision = hashlib.sha1(b"\0".join((config_raw, maps_raw, stages_raw))).hexdigest()
+    if revision == current.get("revision"):
+        return current
     config = json.loads(config_raw)
     data_version = config.get("japan")
     # 配布元は15.8のように初版のpatch=0を省略することがある。
@@ -3475,18 +3455,6 @@ def _parse_published_legend_stages(map_tsv, stage_tsv, data_version, current, re
     _game_version_number(data_version)
     maps = maps_raw.decode("utf-8-sig")
     stages = stages_raw.decode("utf-8-sig")
-    return _parse_published_legend_stages(maps, stages, data_version, current, revision)")
-    if revision == current.get("revision"):
-        return current
-    base = "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/" + revision + "/data/"
-    config = json.loads(_game_update_get(base + "config.json"))
-    data_version = config.get("japan")
-    # 配布元は15.8のように初版のpatch=0を省略することがある。
-    if isinstance(data_version, str) and re.fullmatch(r"\d{1,2}\.\d{1,2}", data_version):
-        data_version += ".0"
-    _game_version_number(data_version)
-    maps = _game_update_get(base + "map.tsv").decode("utf-8-sig")
-    stages = _game_update_get(base + "stage.tsv").decode("utf-8-sig")
     return _parse_published_legend_stages(maps, stages, data_version, current, revision)
 
 
