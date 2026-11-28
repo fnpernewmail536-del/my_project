@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const states = {daiko: [], create: []}, hosts = {}, errors = {daiko: '', create: ''};
+  const states = {daiko: [], create: [], clone: []}, hosts = {}, errors = {daiko: '', create: '', clone: ''};
   let metadata = null, pending = null;
   const clone = value => JSON.parse(JSON.stringify(value));
   const el = (tag, text, cls) => {const node = document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
