@@ -3438,6 +3438,20 @@ def _parse_published_legend_stages(map_tsv, stage_tsv, data_version, current, re
             raise ValueError("レジェンドの章番号が重複しています")
         seen.add(full_map_id)
         stages = stages_by_map.get(full_map_id, {})
+        if not stages or sorted(stages) != list(range(len(stages))):
+            raise ValueError("レジェンドのステージ定義が欠損しています")
+        multipliers = [int(value) for value in row["stars"].split(",")] if row["stars"] else [100]
+        if any(value <= 0 for value in multipliers):
+            raise ValueError("レジェンドの冠定義が不正です")
+        candidate[group_keys[group]]["maps"].append({
+            "id": map_id, "name": row["name_jp"].strip(),
+            "stages": [stages[index] for index in range(len(stages))], "crowns": len(multipliers),
+        })
+    for series_key in LEGEND_SERIES:
+        candidate[series_key]["maps"].sort(key=lambda item: item["id"])
+    return _validate_legend_update(candidate, current)
+
+
 def _fetch_published_legend_stages(current):
     commit_ref, use_branch = _fetch_battlecatsinfo_revision()
     base = "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/" + commit_ref + "/data/"
