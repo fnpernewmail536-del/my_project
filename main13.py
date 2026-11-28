@@ -3579,7 +3579,7 @@ def _refresh_game_updates():
                 _game_update_state["game_version_number"] = max(_game_update_state["game_version_number"], version)
             successes += 1
         except Exception as exc:
-            errors.append("app_version:" + type(exc).__name__)
+            errors.append("app_version:" + type(exc).__name__ + ":" + str(exc)[:160])
         try:
             with _game_update_state_lock:
                 current = _game_update_state["characters"]
@@ -3588,7 +3588,7 @@ def _refresh_game_updates():
                 _game_update_state["characters"] = _validate_character_update(candidate, _game_update_state["characters"])
             successes += 1
         except Exception as exc:
-            errors.append("characters:" + type(exc).__name__)
+            errors.append("characters:" + type(exc).__name__ + ":" + str(exc)[:160])
         try:
             with _game_update_state_lock:
                 current = _game_update_state["legend_stages"]
@@ -3597,7 +3597,7 @@ def _refresh_game_updates():
                 _game_update_state["legend_stages"] = _validate_legend_update(candidate, _game_update_state["legend_stages"])
             successes += 1
         except Exception as exc:
-            errors.append("legend_stages:" + type(exc).__name__)
+            errors.append("legend_stages:" + type(exc).__name__ + ":" + str(exc)[:160])
         try:
             repo = json.loads(_game_update_get(core.GameDataGetter.repo_url()))
             if not isinstance(repo, dict) or not isinstance(repo.get("versions"), dict):
@@ -3634,7 +3634,7 @@ def _refresh_game_updates():
                         _game_update_state["legend_stages"] = _validate_legend_update(candidate, _game_update_state["legend_stages"])
             successes += 1
         except Exception as exc:
-            errors.append("bcdata:" + type(exc).__name__)
+            errors.append("bcdata:" + type(exc).__name__ + ":" + str(exc)[:160])
         with _game_update_state_lock:
             now = time.time()
             _game_update_state.update(last_checked_at=now,
