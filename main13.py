@@ -3438,7 +3438,7 @@ def _parse_published_legend_stages(map_tsv, stage_tsv, data_version, current, re
             raise ValueError("レジェンドの章番号が重複しています")
         seen.add(full_map_id)
         stages = stages_by_map.get(full_map_id, {})
-   def _fetch_published_legend_stages(current):
+def _fetch_published_legend_stages(current):
     commit_ref, use_branch = _fetch_battlecatsinfo_revision()
     base = "https://raw.githubusercontent.com/battlecatsinfo/battlecatsinfo.github.io/" + commit_ref + "/data/"
     config_raw = _game_update_get(base + "config.json")
