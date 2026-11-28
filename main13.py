@@ -3213,7 +3213,7 @@ def _fetch_published_characters(current):
     stats_raw = _game_update_get(base + "catstat.tsv")
     pools_raw = _game_update_get(base + "pools.json")
     if use_branch:
-        revision = hashlib.sha1(b"\\0".join((cats_raw, stats_raw, pools_raw))).hexdigest()
+        revision = hashlib.sha1(b"\0".join((cats_raw, stats_raw, pools_raw))).hexdigest()
         if revision == current.get("revision"):
             return current
     else:
@@ -3462,7 +3462,7 @@ def _parse_published_legend_stages(map_tsv, stage_tsv, data_version, current, re
     maps_raw = _game_update_get(base + "map.tsv")
     stages_raw = _game_update_get(base + "stage.tsv")
     if use_branch:
-        revision = hashlib.sha1(b"\\0".join((config_raw, maps_raw, stages_raw))).hexdigest()
+        revision = hashlib.sha1(b"\0".join((config_raw, maps_raw, stages_raw))).hexdigest()
         if revision == current.get("revision"):
             return current
     else:
@@ -3470,7 +3470,7 @@ def _parse_published_legend_stages(map_tsv, stage_tsv, data_version, current, re
     config = json.loads(config_raw)
     data_version = config.get("japan")
     # 配布元は15.8のように初版のpatch=0を省略することがある。
-    if isinstance(data_version, str) and re.fullmatch(r"\\d{1,2}\\.\\d{1,2}", data_version):
+    if isinstance(data_version, str) and re.fullmatch(r"\d{1,2}\.\d{1,2}", data_version):
         data_version += ".0"
     _game_version_number(data_version)
     maps = maps_raw.decode("utf-8-sig")
