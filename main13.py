@@ -3641,10 +3641,11 @@ def _refresh_game_updates():
                                       next_check_at=now + (GAME_UPDATE_RETRY_INTERVAL if errors else GAME_UPDATE_INTERVAL),
                                       status="partial" if errors and successes else "offline" if errors else "ok", errors=errors)
         _persist_game_update_state()
+        error_summary = ",".join(errors) if errors else "none"
         print(f"[GAME UPDATE] JP {core.GameVersion(get_target_game_version_number()).to_string()} / "
               f"characters {get_character_metadata()['data_version']} / "
               f"legend {_game_update_state['legend_stages']['data_version']} / "
-              f"{'retry' if errors else 'ok'}")
+              f"{'retry' if errors else 'ok'} / errors={error_summary}")
         return True
     finally:
         _game_update_refresh_lock.release()
@@ -3693,7 +3694,8 @@ def get_game_update_status():
                 "character_count": sum(c.get("selectable", True) for c in state["characters"]["characters"]),
                 "save_runtime": get_save_runtime_status(),
                 "last_checked_at": state["last_checked_at"], "next_check_at": state["next_check_at"],
-                "status": state["status"], "interval_seconds": GAME_UPDATE_INTERVAL}
+                "status": state["status"], "update_errors": list(state.get("errors", [])),
+                "interval_seconds": GAME_UPDATE_INTERVAL}
 
 
 def get_save_runtime_status():
