@@ -7556,7 +7556,9 @@ def api_char_dict():
             for name in character.get("names", []):
                 if name:
                     char_dict[str(name)] = number
-        return jsonify(char_dict)
+        response = jsonify(char_dict)
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+        return response
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -7581,7 +7583,9 @@ def api_character_metadata():
     try:
         metadata = dict(get_character_metadata())
         metadata["game_version"] = core.GameVersion(get_target_game_version_number()).to_string()
-        return jsonify(metadata)
+        response = jsonify(metadata)
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+        return response
     except Exception as e:
         print(f"[ERROR] character metadata: {e}")
         return jsonify({"error": "キャラ名データを読み込めませんでした"}), 500
